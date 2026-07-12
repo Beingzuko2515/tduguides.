@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HCPD TDU Guides</title>
+    <style>
+        :root {
+            --bg-main: #0f111a;
+            --bg-sidebar: #161925;
+            --bg-card: #1f2336;
+            --bg-copy-box: #1b2b40;
+            --border-copy-box: #2d4f7c;
+            --text-copy-box: #79b0ff;
+            --text-main: #f0f2f5;
+            --text-muted: #9aa0a6;
+            --accent-cyan: #00f2fe;
+            --accent-blue: #4facfe;
+            --toast-bg: #1a1d20;
+            --error-red: #ff4a5a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- Security Gatekeeper Authentication System --- */
+        #login-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #161925 0%, #0f111a 100%);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        .login-card h2 {
+            margin: 0 0 10px 0;
+            font-size: 24px;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin: 0 0 25px 0;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            background-color: var(--bg-main);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-cyan) 100%);
+            border: none;
+            padding: 14px;
+            color: #0f111a;
+            font-weight: bold;
+            font-size: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .login-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .error-msg {
+            color: var(--error-red);
+            font-size: 13px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .forgot-link {
+            display: inline-block;
+            margin-top: 15px;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .forgot-link:hover { color: var(--accent-cyan); }
+
+        /* --- Universal Portal Workspace Core --- */
+        #portal-desktop {
+            display: none;
+        }
+
+        /* --- Home Screen Module Grid Layout --- */
+        #home-view {
+            padding: 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .welcome-banner {
+            margin-bottom: 50px;
+        }
+
+        .welcome-banner h1 {
+            font-size: 36px;
+            margin: 0 0 10px 0;
+            background: linear-gradient(135deg, #fff 0%, var(--text-muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .module-card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 14px;
+            padding: 25px;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--border-copy-box);
+        }
+
+        .module-icon-wrapper {
+            width: 45px;
+            height: 45px;
+            background-color: rgba(79, 172, 254, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-cyan);
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .module-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 18px;
+            color: #fff;
+        }
+
+        .module-card p {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .module-card .badge {
+            align-self: flex-start;
+            margin-top: 15px;
+            font-size: 11px;
+            background-color: rgba(255,255,255,0.05);
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: var(--accent-blue);
+        }
+
+        /* --- Document Guide Reader Window Layout --- */
+        #document-view {
+            display: none;
+        }
+
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            position: fixed;
+            height: 100vh;
+            padding: 30px 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .sidebar h2 {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar a {
+            color: #c4c7c5;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            display: block;
+            padding: 10px 14px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--accent-cyan);
+        }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 50px 80px;
+            max-width: 900px;
+            width: calc(100% - 280px);
+            box-sizing: border-box;
+            background: radial-gradient(circle at 80% 20%, rgba(79, 172, 254, 0.05) 0%, transparent 50%);
+        }
+
+        header {
+            position: relative;
+        }
+
+        .back-home-btn {
+            position: absolute;
+            right: 0; top: 0;
+            background-color: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .back-home-btn:hover { background-color: rgba(255,255,255,0.1); }
+
+        header h1 {
+            font-size: 28px;
+            margin: 0 0 10px 0;
+            background: linear-gradient(135deg, #fff 0%, var(--text-muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin: 0 0 40px 0;
+            font-size: 15px;
+        }
+
+        section {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 35px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            scroll-margin-top: 30px;
+        }
+
+        section h2 {
+            font-size: 18px;
+            color: #ffffff;
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        section h2::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 18px;
+            background: linear-gradient(to bottom, var(--accent-cyan), var(--accent-blue));
+            border-radius: 2px;
+        }
+
+        p, li {
+            line-height: 1.7;
+            font-size: 15px;
+            color: #e3e3e3;
+        }
+
+        .instruction-badge {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.06);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .copy-container {
+            border: 1px solid var(--border-copy-box);
+            background-color: var(--bg-copy-box);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .copy-line {
+            display: flex;
+            align-items: flex-start;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .copy-line:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            transform: translateX(4px);
+        }
+
+        .arrow-icon {
+            color: var(--accent-cyan);
+            margin-right: 12px;
+            font-weight: bold;
+            user-select: none;
+        }
+
+        .text-to-copy {
+            font-size: 14.5px;
+            color: var(--text-copy-box);
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+        }
+
+        /* --- Toast Notifications Framework --- */
+        #notification-container {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 20000;
+        }
+
+        .toast {
+            background-color: var(--toast-bg);
+            border-left: 4px solid #2ecc71;
+            color: #ffffff;
+            padding: 14px 20px;
+            border-radius: 6px;
+            font-size: 13.5px;
+            max-width: 380px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: flex-start;
+            animation: slideIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .toast::before {
+            content: "✓";
+            color: #2ecc71;
+            font-weight: bold;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <div style="font-size: 40px; margin-bottom: 15px;">🔒</div>
+            <h2>HCPD TDU Guides</h2>
+            <p>Authentication Required &bull; Hint: NameUserRoblox</p>
+            
+            <div class="input-group">
+                <label for="password-input">Security Phrase / Encryption Key</label>
+                <input type="password" id="password-input" placeholder="••••••••••••">
+            </div>
+            
+            <button class="login-btn" onclick="verifyAuthKey()">Establish Session</button>
+            <div id="error-alert" class="error-msg">Access Refused. Invalid cryptographic match string.</div>
+            <span class="forgot-link" onclick="triggerBackupRoute()">Forgot Security Phrase?</span>
+        </div>
+    </div>
+
+    <div id="portal-desktop">
+        
+        <div id="home-view">
+            <div class="welcome-banner">
+                <h1 style="color: #fff; font-size: 32px; margin: 0 0 5px 0;">HCPD TDU GUIDES</h1>
+                <p style="color: var(--text-muted); margin: 0; font-size: 14px;">Welcome back, TDU Instructor.</p>
+            </div>
+            
+            <div class="module-grid">
+                <div class="module-card" onclick="loadDocumentModule('lr-guide')">
+                    <div>
+                        <div class="module-icon-wrapper">📋</div>
+                        <h3>Low Rank Training Guide V2</h3>
+                        <p>Access standardized operational manuals, baseline inspections, and course management transcripts.</p>
+                    </div>
+                    <span class="badge">Active Directive</span>
+                </div>
+                
+                <div class="module-card" style="opacity: 0.4; cursor: not-allowed;" title="Awaiting Command Assignment Parameters">
+                    <div>
+                        <div class="module-icon-wrapper">🛡️</div>
+                        <h3>MR Training Guide V2</h3>
+                        <p>Operational files designated for Middle Rank instructional structures. Database locked.</p>
+                    </div>
+                    <span class="badge" style="color: var(--text-muted);">Classified</span>
+                </div>
+
+                <div class="module-card" style="opacity: 0.4; cursor: not-allowed;" title="Awaiting Command Assignment Parameters">
+                    <div>
+                        <div class="module-icon-wrapper">💼</div>
+                        <h3>Departmental Guidelines</h3>
+                        <p>Core behavioral legalities, disciplinary matrixes, and executive standards documentation.</p>
+                    </div>
+                    <span class="badge" style="color: var(--text-muted);">Classified</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="document-view">
+            <nav class="sidebar">
+                <div>
+                    <h2 style="color: var(--accent-cyan); font-size: 14px; margin-bottom: 5px;">TDU Guides</h2>
+                    <p style="font-size: 11px; margin: 0; color: var(--text-muted)">Training Operating Panel</p>
+                </div>
+                <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.05); width: 100%; margin: 0;">
+                <h2>Document Navigation</h2>
+                <ul>
+                    <li><a href="#section0">Section 0 | Host Guidelines</a></li>
+                    <li><a href="#section1">Section 1 | Intro & Inspection</a></li>
+                    <li><a href="#section2">Section 2 | Classroom Section</a></li>
+                    <li><a href="#section3">Section 3 | Physical Training</a></li>
+                    <li><a href="#section4">Section 4 | Shooting Range</a></li>
+                    <li><a href="#section5">Section 5 | Graduation Ceremony</a></li>
+                </ul>
+            </nav>
+
+            <main class="main-content">
+                <header>
+                    <button class="back-home-btn" onclick="returnToDashboardHub()">Return to TDU Guides</button>
+                    <h1>LOW RANK TRAINING GUIDE V2</h1>
+                    <p>Highfield City Police Department &bull; Training & Discipline Unit</p>
+                </header>
+
+                <section id="section0">
+                    <h2>SECTION 0 | Notes for TDU Personnel</h2>
+                    <p>Since we look to provide effective trainings, here are some notes to help you host a Low Rank Training! Make sure you’ve read the Guidelines first!</p>
+                    <h3 style="color: var(--accent-blue); font-size: 14px;">MFD Instructions</h3>
+                    <p>The MFD tool will be needed to host a Low Rank Training. Once you have obtained the MFD tool from the lockers, use it to navigate to the Trainings page and access hosting options. You have to enter the name of your training, select LR which stands for "Low Rank Training" and click "Host".</p>
+                    <h3 style="color: var(--accent-blue); font-size: 14px;">Time Expectations</h3>
+                    <p>You must wait at least 5 minutes before you begin your training. Check if the system has announced the training in the server channel; if not, announce it manually. The total maximum time allowed for a LR Training session is 45 minutes.</p>
+                    <p>To prevent abuse, your training session must be active for at least 15 minutes before the conclusion protocol can be requested via the interface system.</p>
+                </section>
+
+                <section id="section1">
+                    <h2>SECTION 1 | Introduction & Inspection</h2>
+                    <span class="instruction-badge">Click any text line below to copy instantly</span>
+                    
+                    <div class="copy-container">
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Good day and welcome to the Low Rank Training!</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">I am Deputy Commissioner homepl_3, and I will be your instructor for today. You are to address me as “Sir”, or “Instructor”.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">In this training, you are on a three-strike policy. If you get three strikes, dismissed.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">PTS is enabled. Please ask the host/co-host for permission before speaking. Speaking without permission may result in a warning or strike.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Today, you will improve on your knowledge and practical skills. During this training session, you must follow the instructions that I give to you.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Now we will begin with uniform inspection. Please present the following tools: Glock, MFD, and Clipboard.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Do not shout ("!"), ("FULL CAPS") while we are indoors. Is that understood?</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="section2">
+                    <h2>SECTION 2 | Classroom Section</h2>
+                    <p style="color: var(--text-muted); font-style: italic;">Transfer the trainees into a classroom block. Ask them to SFL on you, march to the room, enter last, and command them to take a designated seat.</p>
+                    
+                    <div class="copy-container">
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Welcome to the classroom section.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">You will be reminded of essential regulations within our Police Department.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">As you should already know, officers are required to stay respectful and professional while on duty.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">While on duty, you are required to wear a uniform and use the equipment provided.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">We encourage you to use the Police Radio and MFD tool all times you are on duty, but make sure you're passing on relevant information like “raiders at checkpoint.”</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">You should not take someone’s items away if they are wanted for only trespassing. If the suspect doesn’t pay for a citation, you can arrest them.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Is that understood?</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">We will now go over the radio information.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Radio communication is useful for academy operations. Using it properly helps everyone stay updated and organized.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Radio messages should only be used for radio codes (located in the Police Handbook), situational reports (like location updates or reporting a situation), or urgent/necessary information.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">You should NOT use the radio for announcing training/events, conversations, spamming.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">We will now go through the Force Continuum and Rules of Engagement again.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">The FORCE CONTINUUM denotes the four (4) different types of force that officers have at their disposal. These are as follows:</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Verbal-Communication: Defusing a situation by means of talking.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Hands-On: Using your physical strength to defuse a situation.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Non-Lethal: Using non-lethal weaponry (baton, taser) to defuse a situation.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Lethal: Using firearms and other lethal weapons to deal with a situation.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">The RULES OF ENGAGEMENT denote when to use each type of force as aforementioned. These rules are as follows:</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">If the suspect is compliant, you can use cooperative controls such as talking/verbal commands.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">If the suspect is refusing to follow verbal commands but allowing you to physically move them, you may use a hands-on approach.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">If the suspect is actively resisting arrest, you can use non-lethal force to handle the situation.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">If the suspect is actively shooting to injure or kill others, lethal force is authorized, and you may shoot until the suspect is no longer a threat.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Failure to abide by the Force Continuum and Rules of Engagement will result in serious disciplinary action, such as suspension or demotion.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Do you have any questions?</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Make sure you patrol the academy frequently. Sometimes civilians sneak through the checkpoint. Trespassers should be caught!</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">All officers are required to attend events and inspections regularly. Professionally representing our department is a must.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Is that understood?</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="section3">
+                    <h2>SECTION 3 | Physical Training</h2>
+                    <p style="color: var(--text-muted); font-style: italic;">March the trainees to the physical training grounds and ask them to STS on the green line in front of the obstacles.</p>
+                    
+                    <div class="copy-container">
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Welcome to the Physical Training section! You are to complete the obstacle course as quickly as possible.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Anyone caught cheating will be instantly striked!</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Is that understood?</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Begin on my shoot.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Get ready,</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="section4">
+                    <h2>SECTION 4 | Shooting Range</h2>
+                    <span class="instruction-badge">Click any command line below to copy instantly</span>
+                    
+                    <div class="copy-container">
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Welcome to the Shooting Range section within this training! You will be given a demonstration and tested on the different commands, this time using a secondary weapon.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Before we start, I will demonstrate each command and remind you all of the rules at the shooting range.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Remember the golden rule: You should NEVER shoot if someone is down the range, failure to comply will result in a strike.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">I will now demonstrate each command, each command will end in an “!”. For example, “Fire!”</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Draw!</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Aim!</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Fire!</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Fire!</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Fire at Will!</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Reload!</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Holster!</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">I will now test each of you individually, if you fail a command you receive one strike.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="section5">
+                    <h2>SECTION 5 | Graduation Ceremony</h2>
+                    <p style="color: var(--text-muted); font-style: italic;">March trainees to Parade platform. Use the target protocol on each participant interface map.</p>
+                    
+                    <div class="copy-container">
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Trainees, congratulations on completing your training! As of this moment, our training is over and you have passed!</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Please wait while I work on your promotions.</span>
+                        </div>
+                        <div class="copy-line" onclick="copyText(this)">
+                            <span class="arrow-icon">➔</span>
+                            <span class="text-to-copy">Do we all know how to wedge? It’s like a V shape.</span>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="notification-container"></div>
+
+    <script>
+        function verifyAuthKey() {
+            const inputVal = document.getElementById('password-input').value;
+            const errorAlert = document.getElementById('error-alert');
+            
+            if (inputVal === "Pranavhomepl_3" || inputVal === "2515") {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('portal-desktop').style.display = 'block';
+                showNotification("Cryptographic Session Verification established successfully.");
+            } else {
+                errorAlert.style.display = 'block';
+            }
+        }
+
+        function triggerBackupRoute() {
+            const promptEntry = prompt("Execute alternate fail-safe override sequence key:");
+            if (promptEntry === "2515") {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('portal-desktop').style.display = 'block';
+                showNotification("Alternate security pathway authorized.");
+            } else if (promptEntry !== null) {
+                alert("Fail-safe password rejected.");
+            }
+        }
+
+        function loadDocumentModule(moduleId) {
+            if (moduleId === 'lr-guide') {
+                document.getElementById('home-view').style.display = 'none';
+                document.getElementById('document-view').style.display = 'block';
+                window.scrollTo(0,0);
+            }
+        }
+
+        function returnToDashboardHub() {
+            document.getElementById('document-view').style.display = 'none';
+            document.getElementById('home-view').style.display = 'block';
+            window.scrollTo(0,0);
+        }
+
+        function copyText(element) {
+            const textToCopy = element.querySelector('.text-to-copy').innerText;
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                showNotification(textToCopy);
+            }).catch(err => {
+                console.error('System failed buffer read process loop:', err);
+            });
+        }
+
+        function showNotification(copiedText) {
+            const container = document.getElementById('notification-container');
+
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<span><strong>System Action Completed:</strong> ${copiedText}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'all 0.4s ease';
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
+
+        document.getElementById('password-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                verifyAuthKey();
+            }
+        });
+    </script>
+</body>
+</html>
